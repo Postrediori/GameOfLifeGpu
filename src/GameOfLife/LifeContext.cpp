@@ -243,12 +243,19 @@ void LifeContext::Reshape(int newWidth, int newHeight) {
     width = newWidth;
     height = newHeight;
 
-    double widthWithoutUi = width - UiWidth;
-    double newScale = 2.0 / (double)(widthWithoutUi);
-    double newXMin = ScreenArea.X - UiWidth * newScale;
-    HMM_Mat4 screenMvp = HMM_Orthographic_RH_NO(newXMin, ScreenArea.Y, ScreenArea.Z, ScreenArea.W, 1.f, -1.f);
+    double viewportWidth = width;
+    if (bShowUi) {
+        viewportWidth -= UiWidth;
+    }
 
-    screenRenderer.Resize(widthWithoutUi, height);
+    double viewportXMin = ScreenArea.X;
+    if (bShowUi) {
+        double viewportScale = 2.0 / viewportWidth;
+        viewportXMin -= UiWidth * viewportScale;
+    }
+    HMM_Mat4 screenMvp = HMM_Orthographic_RH_NO(viewportXMin, ScreenArea.Y, ScreenArea.Z, ScreenArea.W, 1.f, -1.f);
+
+    screenRenderer.Resize(viewportWidth, height);
     screenRenderer.SetMvp(screenMvp);
 }
 
@@ -262,8 +269,13 @@ void LifeContext::Update() {
 
     // Update FPS counter every second
     if (currentTime - lastFpsTime > 1.0) {
-        gensPerSec = gensCounter;
+        gensPerSec = gensCounter / (currentTime - lastFpsTime);
+
         fps = ImGui::GetIO().Framerate;
+
+        LOGI << "FPS: " << static_cast<int>(fps) <<
+            ", Generations/sec: " << gensPerSec;
+
         lastFpsTime = currentTime;
         gensCounter = 0;
     }
@@ -334,7 +346,9 @@ void LifeContext::Display() {
     glViewport(0, 0, width, height); LOGOPENGLERROR();
     screenRenderer.Render();
 
-    DisplayUi();
+    if (bShowUi) {
+        DisplayUi();
+    }
 }
 
 void LifeContext::DisplayUi() {
@@ -404,6 +418,7 @@ void LifeContext::DisplayUi() {
 
     ImGui::Text("User Guide:");
     ImGui::BulletText("F1 to on/off fullscreen mode.");
+    ImGui::BulletText("F2 to show/hide UI.");
     ImGui::BulletText("RMB/Space to Clear model.");
 
     ImGui::Separator();
@@ -423,18 +438,22 @@ void LifeContext::MouseDown(int x, int y) {
         return;
     }
 
-    int newX = x - UiWidth;
+    int viewportX = x;
+    int w = this->width;
+    if (bShowUi) {
+        viewportX -= UiWidth;
+        w -= UiWidth;
+    }
 
-    int w = this->width - UiWidth;
     int h = this->height;
 
     int cx = 0, cy = 0;
     if (w > h) {
-        cx = newX - (w - h) / 2;
+        cx = viewportX - (w - h) / 2;
         cy = y;
     }
     else {
-        cx = newX;
+        cx = viewportX;
         cy = y - (h - w) / 2;
     }
 
@@ -478,6 +497,11 @@ void LifeContext::Keyboard(int key, int /*scancode*/, int action, int /*mods*/) 
                 glfwSetWindowMonitor(window, nullptr, savedWindowPos.X, savedWindowPos.Y,
                     savedWindowPos.Width, savedWindowPos.Height, GLFW_DONT_CARE);
             }
+            break;
+
+        case GLFW_KEY_F2:
+            bShowUi = !bShowUi;
+            Reshape(width, height);
             break;
 
         case GLFW_KEY_SPACE:

@@ -47,6 +47,7 @@ private:
     GLFWwindow* window = nullptr;
 
     bool isFullscreen = false;
+    bool bShowUi = true;
     int width = 0, height = 0;
     WindowDimensions savedWindowPos = { 0, 0, 0, 0 };
 
