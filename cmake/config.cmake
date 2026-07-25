@@ -1,3 +1,9 @@
+set(CMAKE_INSTALL_PREFIX "${CMAKE_SOURCE_DIR}/bundle")
+
+install(
+    DIRECTORY "${CMAKE_SOURCE_DIR}/data"
+    DESTINATION ${CMAKE_INSTALL_PREFIX})
+
 macro(make_project_)
     if (NOT DEFINED PROJECT)
         get_filename_component(PROJECT ${CMAKE_CURRENT_SOURCE_DIR} NAME)
@@ -39,12 +45,8 @@ macro(make_executable)
     add_executable(${PROJECT} ${HEADERS} ${SOURCES})
     make_project_options_()
 
-    set(CMAKE_INSTALL_PREFIX "${CMAKE_SOURCE_DIR}/bundle")
     install(
         TARGETS ${PROJECT}
-        DESTINATION ${CMAKE_INSTALL_PREFIX})
-    install(
-        DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data"
         DESTINATION ${CMAKE_INSTALL_PREFIX})
 endmacro()
 

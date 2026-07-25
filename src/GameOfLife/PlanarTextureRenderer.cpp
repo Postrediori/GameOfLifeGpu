@@ -27,6 +27,9 @@ bool PlanarTextureRenderer::Init(GLuint p) {
 
     mvp = HMM_Orthographic_RH_NO(PlaneBounds.X, PlaneBounds.Y, PlaneBounds.Z, PlaneBounds.W, 1.f, -1.f);
 
+    glUseProgram(program);
+    glUniform1i(uTex, 0); LOGOPENGLERROR();
+
     // Init VAO
     glGenVertexArrays(1, vao.put()); LOGOPENGLERROR();
     if (!vao) {
@@ -59,8 +62,8 @@ bool PlanarTextureRenderer::Init(GLuint p) {
         GL_STATIC_DRAW); LOGOPENGLERROR();
 
     // Setup VAO
-    GLint aCoord = glGetAttribLocation(program, "coord"); LOGOPENGLERROR();
-    GLint aTexCoord = glGetAttribLocation(program, "texCoord"); LOGOPENGLERROR();
+    GLint aCoord = 0;
+    GLint aTexCoord = 1;
 
     glEnableVertexAttribArray(aCoord); LOGOPENGLERROR();
     glVertexAttribPointer(aCoord, 2, GL_FLOAT, GL_FALSE,
@@ -69,8 +72,6 @@ bool PlanarTextureRenderer::Init(GLuint p) {
     glEnableVertexAttribArray(aTexCoord); LOGOPENGLERROR();
     glVertexAttribPointer(aTexCoord, 2, GL_FLOAT, GL_FALSE,
         sizeof(GLfloat) * 4, (void *)(sizeof(GLfloat) * 2)); LOGOPENGLERROR();
-
-    glBindVertexArray(0); LOGOPENGLERROR();
 
     return true;
 }
@@ -105,11 +106,7 @@ void PlanarTextureRenderer::Render() {
 
     glUniformMatrix4fv(uMvp, 1, GL_FALSE, (const GLfloat*)(&mvp)); LOGOPENGLERROR();
     glUniform2f(uRes, (GLfloat)width, (GLfloat)height); LOGOPENGLERROR();
-    glUniform1i(uTex, 0); LOGOPENGLERROR();
     glUniform1f(uTime, time); LOGOPENGLERROR();
 
     glDrawElements(GL_TRIANGLES, (GLsizei)PlaneIndices.size(), GL_UNSIGNED_INT, nullptr); LOGOPENGLERROR();
-
-    glBindVertexArray(0); LOGOPENGLERROR();
-    glUseProgram(0); LOGOPENGLERROR();
 }
