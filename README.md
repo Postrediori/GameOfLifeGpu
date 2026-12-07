@@ -37,13 +37,8 @@ apt install \
     xorg-dev \
     libgl1-mesa-dev \
     libfreetype6-dev \
-    libxkbcommon-dev
-```
-
-Additional dependency for building under Wayland:
-
-```
-apt install libwayland-dev
+    libxkbcommon-dev \
+    libwayland-dev
 ```
 
 **On RedHat-based, Fedora systems:**
@@ -58,13 +53,8 @@ dnf install \
     libXcursor-devel \
     libXi-devel \
     libxkbcommon-devel \
-    freetype-devel
-```
-
-Additional dependency for building under Wayland:
-
-```
-dnf install wayland-devel
+    freetype-devel \
+    wayland-devel
 ```
 
 ### Cloning Repository
@@ -83,10 +73,9 @@ with the main project's `CMakeLists.txt` file as an argument. Then the CMake
 creates the build files for the GNU make which build an executable.
 
 ```
-mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make
-make install
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build
 ```
 
 After the successful build the binary `GameOfLifeGpu` will end up in `<source dir>/bundle`.
